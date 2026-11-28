@@ -1,4 +1,4 @@
-name: Nequi Destroy Infrastructure (Cost Control)
+name: Ñequi Destroy Infrastructure (Cost Control)
 
 on:
   workflow_dispatch:
