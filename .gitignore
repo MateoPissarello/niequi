@@ -1,6 +1,7 @@
-# Confidential assessment PDF & local working logbook (do not commit to GitHub)
+# Confidential assessment PDF & local working docs (do not commit to GitHub)
 PRU-SEL-01-*.pdf
 LOGBOOK.md
+SUSTENTACION.md
 
 # Python / uv
 .venv/

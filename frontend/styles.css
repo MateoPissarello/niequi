@@ -526,6 +526,7 @@ input:focus-visible {
   gap: 4px;
   font-size: 0.78rem;
   color: var(--nequi-muted);
+  overflow-wrap: anywhere;
 }
 
 /* ==================== TRANSACTIONS LIST ==================== */
@@ -628,6 +629,34 @@ input:focus-visible {
 
   .user-email {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar-inner,
+  .balance-band,
+  .workspace {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .quick-actions {
+    width: 100%;
+  }
+
+  .action-pill {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .auth-tabs {
+    gap: 14px;
   }
 }
 
