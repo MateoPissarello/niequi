@@ -1,0 +1,227 @@
+name: Nequi CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: nequi-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  TF_VERSION: "1.11.4"
+
+jobs:
+  # ==================== GATE 1: CALIDAD, TESTS & TERRAFORM VALIDATE ====================
+  quality_and_tests:
+    name: Gate 1 · Calidad, Tests y Terraform Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync
+
+      - name: Lint Python (Ruff)
+        working-directory: backend
+        run: uv run ruff check app tests ../lambda
+
+      - name: Run unit & integration tests (Pytest + Moto)
+        working-directory: backend
+        run: uv run pytest -v
+
+      - name: Validate Frontend JS syntax
+        run: |
+          node --check frontend/app.js
+          node --check frontend/config.js
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform fmt & validate
+        working-directory: infra
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+
+  # ==================== GATE 2: SECURITY GATES (SAST + SCA/IaC/SECRETS) ====================
+  security_gates:
+    name: Gate 2 · Security Gates (Bandit + Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dev tools
+        working-directory: backend
+        run: uv sync
+
+      - name: SAST Python (Bandit)
+        working-directory: backend
+        run: uv run bandit -r app ../lambda -q
+
+      - name: Trivy FS Scan (Dependencies, Secrets & Terraform IaC)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  # ==================== GATE 3: BUILD, IMAGE SCAN & DEPLOY (MAIN) ====================
+  build_and_deploy:
+    name: Gate 3 · Build, Image Scan y Deploy AWS
+    runs-on: ubuntu-latest
+    needs: [quality_and_tests, security_gates]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC (no static keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Auto-bootstrap Terraform S3 state bucket (idempotent)
+        id: tfstate
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          STATE_BUCKET="nequi-tfstate-${ACCOUNT_ID}"
+          echo "bucket=${STATE_BUCKET}" >> "$GITHUB_OUTPUT"
+          if ! aws s3api head-bucket --bucket "${STATE_BUCKET}" 2>/dev/null; then
+            aws s3api create-bucket --bucket "${STATE_BUCKET}" --region "${AWS_REGION}"
+            aws s3api put-bucket-versioning --bucket "${STATE_BUCKET}" \
+              --versioning-configuration Status=Enabled
+            aws s3api put-bucket-encryption --bucket "${STATE_BUCKET}" \
+              --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+            aws s3api put-public-access-block --bucket "${STATE_BUCKET}" \
+              --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+          fi
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform Init (Remote S3 State + Native S3 Lock)
+        working-directory: infra
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ steps.tfstate.outputs.bucket }}" \
+            -backend-config="key=nequi/dev/terraform.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+
+      - name: Ensure ECR repository exists (idempotent target)
+        id: ecr_init
+        working-directory: infra
+        run: |
+          terraform apply \
+            -target=module.compute.aws_ecr_repository.backend \
+            -target=module.compute.aws_ecr_lifecycle_policy.backend \
+            -auto-approve
+          ECR_URL=$(terraform output -raw ecr_repository_url)
+          echo "ecr_url=${ECR_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker image
+        env:
+          ECR_URL: ${{ steps.ecr_init.outputs.ecr_url }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t "${ECR_URL}:${IMAGE_TAG}" backend/
+
+      - name: Trivy Container Image Security Gate (block CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: "${{ steps.ecr_init.outputs.ecr_url }}:${{ github.sha }}"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Push scanned image to ECR
+        env:
+          ECR_URL: ${{ steps.ecr_init.outputs.ecr_url }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker push "${ECR_URL}:${IMAGE_TAG}"
+
+      - name: Terraform Apply (Full Infrastructure)
+        id: tf_apply
+        working-directory: infra
+        run: |
+          terraform apply -var="image_tag=${{ github.sha }}" -auto-approve
+          echo "cloudfront_url=$(terraform output -raw cloudfront_url)" >> "$GITHUB_OUTPUT"
+          echo "cloudfront_dist_id=$(terraform output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
+          echo "frontend_bucket=$(terraform output -raw frontend_bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "cognito_client_id=$(terraform output -raw cognito_client_id)" >> "$GITHUB_OUTPUT"
+
+      - name: Generate frontend config.js & sync SPA to S3 + invalidate CloudFront
+        env:
+          FRONTEND_BUCKET: ${{ steps.tf_apply.outputs.frontend_bucket }}
+          CF_DIST_ID: ${{ steps.tf_apply.outputs.cloudfront_dist_id }}
+          COGNITO_CLIENT_ID: ${{ steps.tf_apply.outputs.cognito_client_id }}
+        run: |
+          cat > frontend/config.js <<EOF
+          window.NEQUI_CONFIG = {
+            apiBaseUrl: "",
+            cognitoRegion: "${AWS_REGION}",
+            cognitoClientId: "${COGNITO_CLIENT_ID}",
+          };
+          EOF
+          aws s3 sync frontend/ "s3://${FRONTEND_BUCKET}/" --delete
+          aws cloudfront create-invalidation --distribution-id "${CF_DIST_ID}" --paths "/*"
+
+      - name: Smoke Test (/api/health via CloudFront HTTPS)
+        env:
+          APP_URL: ${{ steps.tf_apply.outputs.cloudfront_url }}
+        run: |
+          for i in $(seq 1 20); do
+            STATUS=$(curl -s -o /tmp/health.json -w "%{http_code}" "${APP_URL}/api/health" || true)
+            echo "Attempt ${i}: HTTP ${STATUS}"
+            if [ "${STATUS}" = "200" ]; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Smoke test failed after retries"
+          exit 1
+
+      - name: Publish Deployment Summary
+        run: |
+          echo "### Ñequi Desplegado Exitosamente" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL HTTPS (CloudFront):** ${{ steps.tf_apply.outputs.cloudfront_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image Tag:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Cognito Client ID:** \`${{ steps.tf_apply.outputs.cognito_client_id }}\`" >> "$GITHUB_STEP_SUMMARY"

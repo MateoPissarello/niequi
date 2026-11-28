@@ -1,0 +1,33 @@
+# Documented and accepted architectural trade-offs (see README.md):
+
+# 1. AWS Managed Keys ($0 Free Tier) chosen over Customer Managed KMS Keys ($1/month each);
+#    in banking production we would enable KMS CMK with annual key rotation.
+AVD-AWS-0017
+AVD-AWS-0025
+AVD-AWS-0033
+AVD-AWS-0088
+AVD-AWS-0095
+AVD-AWS-0132
+AVD-AWS-0135
+
+# 2. ALB listener uses HTTP internally behind CloudFront because no custom domain/ACM cert
+#    is purchased for this assessment; direct ALB access is blocked by CloudFront Prefix List
+#    Security Group + X-Origin-Verify secret header (403 default action).
+AVD-AWS-0053
+AVD-AWS-0054
+
+# 3. Private subnets have zero 0.0.0.0/0 internet route; ECS SG egress 443 is restricted by
+#    the private route table exclusively to DynamoDB/S3 Gateway Endpoints and Interface Endpoints.
+AVD-AWS-0104
+
+# 4. S3/CloudFront access logging buckets omitted to keep Free Tier storage minimal;
+#    auditability is covered by CloudTrail (log_file_validation=true), WAF Logs, and App JSON Logs.
+AVD-AWS-0010
+AVD-AWS-0089
+
+# 5. ECS Container Insights disabled to avoid per-metric CloudWatch costs outside Free Tier.
+AVD-AWS-0034
+
+# 6. Sandbox OIDC deploy role uses AdministratorAccess inside this isolated AWS project;
+#    in enterprise production, restrict via IAM Permissions Boundary.
+AVD-AWS-0057

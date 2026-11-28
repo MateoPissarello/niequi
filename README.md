@@ -139,3 +139,23 @@ uv run pytest -v
 uv run ruff check app tests ../lambda
 uv run bandit -r app ../lambda -q
 ```
+
+---
+
+## Despliegue Automatizado desde Cero (OIDC + GitHub Actions)
+
+### 1. Configurar OIDC una única vez en tu proyecto AWS (cero Access Keys estáticas)
+```bash
+cd infra/bootstrap-oidc
+terraform init
+terraform apply -var="github_repo=<tu-usuario>/<tu-repo>"
+```
+Copia el output `github_actions_role_arn` y guárdalo en GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+* Nombre: `AWS_DEPLOY_ROLE_ARN`
+
+### 2. Ejecutar el despliegue completo
+* Haz `push` a `main` o lanza manualmente el workflow **`Nequi CI/CD Pipeline`** en la pestaña **Actions**.
+* El pipeline ejecuta en orden: **Gate 1** (`ruff`, `pytest`, `terraform fmt/validate`) → **Gate 2** (`Bandit`, `Trivy FS/Secrets/IaC`) → **Gate 3** (`S3 tfstate` auto-bootstrap, ECR, `docker build`, `Trivy Image Scan`, `docker push`, `terraform apply`, sync del Frontend con `config.js` a S3, invalidación de CloudFront y smoke test contra `/api/health`).
+
+### 3. Apagar infraestructura (Control de Costos)
+* Ejecuta manualmente el workflow **`Nequi Destroy Infrastructure (Cost Control)`** ingresando `DESTROY` como confirmación.

@@ -1,0 +1,634 @@
+:root {
+  --nequi-plum: #200020;
+  --nequi-plum-soft: #2e0d2e;
+  --nequi-magenta: #da0081;
+  --nequi-magenta-hover: #b8006d;
+  --nequi-surface: #ffffff;
+  --nequi-canvas: #f8f7fa;
+  --nequi-border: #e7e1ec;
+  --nequi-ink: #200020;
+  --nequi-muted: #615069;
+  --nequi-success: #0f7b4d;
+  --nequi-success-bg: #edf9f3;
+  --nequi-danger: #c41840;
+  --nequi-danger-bg: #fdf1f4;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--nequi-canvas);
+  color: var(--nequi-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+/* ==================== BRAND LOCKUP ==================== */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  user-select: none;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background-color: var(--nequi-magenta);
+  display: inline-block;
+  transform: translateY(-2px);
+}
+
+.brand-word {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand-lockup--lg .brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.brand-lockup--lg .brand-word {
+  font-size: 2rem;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:focus-visible,
+.action-pill:focus-visible,
+.auth-tab:focus-visible,
+.icon-btn:focus-visible,
+.btn-inline:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--nequi-magenta);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background-color: var(--nequi-magenta);
+  color: #ffffff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--nequi-magenta-hover);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--nequi-ink);
+  border-color: var(--nequi-border);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--nequi-ink);
+}
+
+.btn--ghost-light {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.btn--ghost-light:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* ==================== AUTH SPLIT VIEW ==================== */
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 44%) 1fr;
+}
+
+.auth-brand {
+  background-color: var(--nequi-plum);
+  color: #ffffff;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-copy {
+  max-width: 38ch;
+}
+
+.auth-copy h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.auth-copy p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.auth-footnote {
+  margin: 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background-color: var(--nequi-surface);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--nequi-border);
+  margin-bottom: 28px;
+}
+
+.auth-tab {
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 0 0 12px;
+  margin-bottom: -1px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--nequi-muted);
+  cursor: pointer;
+}
+
+.auth-tab.is-active {
+  color: var(--nequi-ink);
+  border-bottom-color: var(--nequi-magenta);
+}
+
+/* ==================== FORMS & FEEDBACK ==================== */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--nequi-ink);
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--nequi-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.96rem;
+  color: var(--nequi-ink);
+  background-color: #ffffff;
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus {
+  border-color: var(--nequi-plum);
+}
+
+.feedback {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-bottom: 18px;
+  border-left: 3px solid transparent;
+}
+
+.feedback--success {
+  background-color: var(--nequi-success-bg);
+  color: var(--nequi-success);
+  border-left-color: var(--nequi-success);
+}
+
+.feedback--error {
+  background-color: var(--nequi-danger-bg);
+  color: var(--nequi-danger);
+  border-left-color: var(--nequi-danger);
+}
+
+/* ==================== APP SHELL ==================== */
+.topbar {
+  background-color: var(--nequi-plum);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.user-email {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ==================== BALANCE BAND (SIGNATURE NEQUI) ==================== */
+.balance-band {
+  background-color: var(--nequi-plum);
+  color: #ffffff;
+  padding: 28px 24px 36px;
+}
+
+.balance-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.balance-label-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.balance-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.icon-btn:hover {
+  color: #ffffff;
+}
+
+.balance-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.balance-amount {
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.balance-currency {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.wallet-id-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.wallet-id-code {
+  color: #ffffff;
+  font-weight: 600;
+  background-color: var(--nequi-plum-soft);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-inline {
+  background: none;
+  border: none;
+  color: #ff6ec4;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.btn-inline:hover {
+  text-decoration: underline;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.action-pill {
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.action-pill:hover {
+  border-color: #ffffff;
+}
+
+.action-pill.is-active {
+  background-color: var(--nequi-magenta);
+  border-color: var(--nequi-magenta);
+}
+
+/* ==================== WORKSPACE ==================== */
+.workspace {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.empty-wallet {
+  max-width: 480px;
+  margin: 32px auto;
+  padding: 32px;
+  background-color: var(--nequi-surface);
+  border: 1px solid var(--nequi-border);
+  border-radius: var(--radius-md);
+}
+
+.empty-wallet h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.empty-wallet p {
+  margin: 0 0 22px;
+  color: var(--nequi-muted);
+  line-height: 1.55;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.panel {
+  background-color: var(--nequi-surface);
+  border: 1px solid var(--nequi-border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+}
+
+.panel-head {
+  margin-bottom: 22px;
+}
+
+.panel-head--row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.panel-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--nequi-muted);
+}
+
+.idempotency-bar {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nequi-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--nequi-muted);
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  accent-color: var(--nequi-magenta);
+}
+
+.trace-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--nequi-muted);
+}
+
+/* ==================== TRANSACTIONS LIST ==================== */
+.tx-empty {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--nequi-muted);
+  font-size: 0.92rem;
+}
+
+.tx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border-top: 1px solid var(--nequi-border);
+}
+
+.tx-item:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.tx-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tx-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--nequi-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tx-sub {
+  font-size: 0.8rem;
+  color: var(--nequi-muted);
+}
+
+.tx-badge-fraud {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--nequi-danger);
+  background-color: var(--nequi-danger-bg);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+}
+
+.tx-right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tx-amount {
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-amount--in {
+  color: var(--nequi-success);
+}
+
+.tx-amount--out {
+  color: var(--nequi-ink);
+}
+
+.tx-amount--fraud {
+  color: var(--nequi-danger);
+  text-decoration: line-through;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 860px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    padding: 36px 24px;
+    gap: 28px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-email {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

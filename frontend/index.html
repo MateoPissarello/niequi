@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ñequi — Tu plata a tu ritmo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== AUTH VIEW ==================== -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-brand" aria-label="Marca Ñequi">
+      <div class="brand-lockup brand-lockup--lg">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-word">Ñequi</span>
+      </div>
+      <div class="auth-copy">
+        <h1>Maneja tu plata a tu ritmo.</h1>
+        <p>Recarga, envía entre cuentas y retira en pesos colombianos con protección antifraude en cada movimiento.</p>
+      </div>
+      <p class="auth-footnote">Infraestructura AWS · us-east-1 · Transacciones en COP</p>
+    </section>
+
+    <section class="auth-panel" aria-label="Acceso a tu cuenta">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Modo de acceso">
+          <button type="button" class="auth-tab is-active" data-auth-tab="login" role="tab" aria-selected="true">Entrar</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Crear cuenta</button>
+          <button type="button" class="auth-tab" data-auth-tab="confirm" role="tab" aria-selected="false">Confirmar código</button>
+        </div>
+
+        <div id="auth-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+        <!-- Login form -->
+        <form id="login-form" class="form-stack" autocomplete="on">
+          <div class="field">
+            <label for="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" required placeholder="tu.correo@ejemplo.com" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" required minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Entrar a Ñequi</button>
+        </form>
+
+        <!-- Register form -->
+        <form id="register-form" class="form-stack" hidden>
+          <div class="field">
+            <label for="register-email">Correo electrónico</label>
+            <input id="register-email" name="email" type="email" required placeholder="tu.correo@ejemplo.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="register-password">Contraseña</label>
+            <input id="register-password" name="password" type="password" required minlength="8" placeholder="Mayúscula, minúscula, número y símbolo" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Crear mi cuenta</button>
+        </form>
+
+        <!-- Confirm code form -->
+        <form id="confirm-form" class="form-stack" hidden>
+          <div class="field">
+            <label for="confirm-email">Correo electrónico</label>
+            <input id="confirm-email" name="email" type="email" required placeholder="tu.correo@ejemplo.com" />
+          </div>
+          <div class="field">
+            <label for="confirm-code">Código de verificación</label>
+            <input id="confirm-code" name="code" type="text" required inputmode="numeric" maxlength="10" placeholder="Ej. 482910" />
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Confirmar cuenta</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== WALLET VIEW ==================== -->
+  <div id="wallet-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-word">Ñequi</span>
+        </div>
+
+        <div class="topbar-user">
+          <span id="user-email-label" class="user-email"></span>
+          <button type="button" id="logout-btn" class="btn btn--ghost-light">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="balance-band" aria-label="Resumen de cuenta">
+      <div class="balance-inner">
+        <div class="balance-main">
+          <div class="balance-label-row">
+            <span class="balance-label">Disponible</span>
+            <button type="button" id="toggle-balance-btn" class="icon-btn" aria-label="Ocultar o mostrar saldo" title="Ocultar o mostrar saldo">
+              <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div class="balance-amount-row">
+            <span id="balance-value" class="balance-amount">$ 0</span>
+            <span class="balance-currency">COP</span>
+          </div>
+
+          <div class="wallet-id-row">
+            <span class="wallet-id-caption">Cuenta</span>
+            <code id="wallet-id-value" class="wallet-id-code">—</code>
+            <button type="button" id="copy-wallet-btn" class="btn-inline">Copiar</button>
+          </div>
+        </div>
+
+        <div class="quick-actions" role="tablist" aria-label="Operaciones">
+          <button type="button" class="action-pill is-active" data-op-tab="transfer" role="tab" aria-selected="true">Enviar</button>
+          <button type="button" class="action-pill" data-op-tab="cash-in" role="tab" aria-selected="false">Recargar</button>
+          <button type="button" class="action-pill" data-op-tab="cash-out" role="tab" aria-selected="false">Retirar</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <div id="wallet-empty-state" class="empty-wallet" hidden>
+        <h2>Activa tu cuenta Ñequi</h2>
+        <p>Aún no tienes una billetera asociada a este usuario. Créala en un paso para empezar a recargar y enviar plata en COP.</p>
+        <button type="button" id="create-wallet-btn" class="btn btn--primary">Crear mi billetera</button>
+      </div>
+
+      <div id="wallet-grid" class="workspace-grid" hidden>
+        <!-- Left column: Operations -->
+        <section class="panel" aria-label="Realizar operación">
+          <div class="panel-head">
+            <h2 id="op-title">Enviar plata</h2>
+            <p id="op-subtitle" class="panel-subtitle">Transferencia atómica inmediata a otra cuenta Ñequi.</p>
+          </div>
+
+          <div id="op-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+          <!-- Transfer form -->
+          <form id="transfer-form" class="form-stack">
+            <div class="field">
+              <label for="transfer-dest">Cuenta destino</label>
+              <input id="transfer-dest" name="destination_wallet_id" type="text" required placeholder="NEQ-A1B2C3D4" pattern="^NEQ-[A-Za-z0-9]+$" />
+            </div>
+            <div class="field">
+              <label for="transfer-amount">Valor en COP</label>
+              <input id="transfer-amount" name="amount_cop" type="number" required min="1" max="50000000" step="1" placeholder="50000" />
+            </div>
+            <div class="field">
+              <label for="transfer-desc">Mensaje (opcional)</label>
+              <input id="transfer-desc" name="description" type="text" maxlength="140" placeholder="Almuerzo, arriendo..." />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Enviar plata</button>
+          </form>
+
+          <!-- Cash-in form -->
+          <form id="cash-in-form" class="form-stack" hidden>
+            <div class="field">
+              <label for="cash-in-amount">Valor a recargar en COP</label>
+              <input id="cash-in-amount" name="amount_cop" type="number" required min="1" max="50000000" step="1" placeholder="200000" />
+            </div>
+            <div class="field">
+              <label for="cash-in-ref">Referencia de recarga (pasarela simulada)</label>
+              <input id="cash-in-ref" name="payment_reference" type="text" value="SIMULATED_PSE" minlength="3" maxlength="64" required />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Recargar cuenta</button>
+          </form>
+
+          <!-- Cash-out form -->
+          <form id="cash-out-form" class="form-stack" hidden>
+            <div class="field">
+              <label for="cash-out-amount">Valor a retirar en COP</label>
+              <input id="cash-out-amount" name="amount_cop" type="number" required min="1" max="50000000" step="1" placeholder="100000" />
+            </div>
+            <div class="field">
+              <label for="cash-out-dest">Cuenta bancaria destino (simulada)</label>
+              <input id="cash-out-dest" name="destination_account" type="text" value="BANCOLOMBIA-AHORROS" minlength="3" maxlength="64" required />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Retirar plata</button>
+          </form>
+
+          <div class="idempotency-bar">
+            <label class="checkbox-row">
+              <input type="checkbox" id="reuse-idem-checkbox" />
+              <span>Reutilizar última clave de idempotencia (prueba de reintento seguro)</span>
+            </label>
+            <div class="trace-meta">
+              <span>Idempotency-Key: <code id="last-idem-key">—</code></span>
+              <span>Correlation-Id: <code id="last-corr-id">—</code></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right column: Transaction history -->
+        <section class="panel" aria-label="Movimientos">
+          <div class="panel-head panel-head--row">
+            <div>
+              <h2>Movimientos</h2>
+              <p class="panel-subtitle">Historial inmutable de tu cuenta.</p>
+            </div>
+            <button type="button" id="refresh-btn" class="btn btn--secondary">Actualizar</button>
+          </div>
+
+          <div id="tx-empty" class="tx-empty" hidden>
+            Todavía no tienes movimientos. Haz tu primera recarga para empezar.
+          </div>
+
+          <ul id="tx-list" class="tx-list" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
