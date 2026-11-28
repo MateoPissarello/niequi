@@ -98,13 +98,14 @@ def test_full_wallet_lifecycle_and_never_negative(client, make_jwt):
     assert over_co.status_code == 400
     assert client.get("/api/wallets/me", headers=_auth(token_b)).json()["balance_cop"] == 250_000
 
-    # Never negative balance: transfer > balance -> 400
+    # Never negative balance: transfer > balance (even above fraud cap) -> 400 before fraud
     over_tr = client.post(
         "/api/wallets/me/transfers",
         headers=_auth(token_b, str(uuid.uuid4())),
-        json={"destination_wallet_id": w_a["wallet_id"], "amount_cop": 300_000},
+        json={"destination_wallet_id": w_a["wallet_id"], "amount_cop": 3_000_000},
     )
     assert over_tr.status_code == 400
+    assert "Insufficient funds" in over_tr.json()["detail"]
     assert client.get("/api/wallets/me", headers=_auth(token_b)).json()["balance_cop"] == 250_000
 
     # Transfer to non-existent destination wallet -> 404 and rollback

@@ -306,6 +306,12 @@ class WalletService:
         wallet = self._require_owner_wallet(owner_id)
         wallet_id = wallet["wallet_id"]
 
+        if int(wallet["balance_cop"]) < req.amount_cop:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Insufficient funds.",
+            )
+
         decision = evaluate_fraud_rules(
             transactions_table=self.transactions_table,
             wallet_id=wallet_id,
@@ -324,12 +330,6 @@ class WalletService:
                 decision=decision,
             )
             raise HTTPException(status_code=decision.http_status, detail=decision.detail)
-
-        if int(wallet["balance_cop"]) < req.amount_cop:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Insufficient funds.",
-            )
 
         now_iso = datetime.now(UTC).isoformat()
         tx_id = f"TX-{uuid.uuid4().hex[:12].upper()}"
@@ -433,6 +433,12 @@ class WalletService:
                 detail="Cannot transfer to the same wallet.",
             )
 
+        if int(source_wallet["balance_cop"]) < req.amount_cop:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Insufficient funds.",
+            )
+
         decision = evaluate_fraud_rules(
             transactions_table=self.transactions_table,
             wallet_id=source_id,
@@ -452,12 +458,6 @@ class WalletService:
                 counterparty_wallet_id=dest_id,
             )
             raise HTTPException(status_code=decision.http_status, detail=decision.detail)
-
-        if int(source_wallet["balance_cop"]) < req.amount_cop:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Insufficient funds.",
-            )
 
         now_iso = datetime.now(UTC).isoformat()
         tx_id = f"TX-{uuid.uuid4().hex[:12].upper()}"
