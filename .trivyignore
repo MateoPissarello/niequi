@@ -2,6 +2,7 @@
 
 # 1. AWS Managed Keys ($0 Free Tier) chosen over Customer Managed KMS Keys ($1/month each);
 #    in banking production we would enable KMS CMK with annual key rotation.
+AVD-AWS-0015
 AVD-AWS-0017
 AVD-AWS-0025
 AVD-AWS-0033
