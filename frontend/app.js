@@ -293,11 +293,22 @@
     const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
     try {
-      const data = await cognitoCall("InitiateAuth", {
+      let data = await cognitoCall("InitiateAuth", {
         AuthFlow: "USER_PASSWORD_AUTH",
         ClientId: COGNITO_CLIENT_ID,
         AuthParameters: { USERNAME: email, PASSWORD: password },
       });
+      if (data.ChallengeName === "NEW_PASSWORD_REQUIRED") {
+        data = await cognitoCall("RespondToAuthChallenge", {
+          ClientId: COGNITO_CLIENT_ID,
+          ChallengeName: "NEW_PASSWORD_REQUIRED",
+          Session: data.Session,
+          ChallengeResponses: {
+            USERNAME: email,
+            NEW_PASSWORD: password,
+          },
+        });
+      }
       const idToken = data.AuthenticationResult && data.AuthenticationResult.IdToken;
       if (!idToken) {
         throw new Error("No se recibió el token de sesión desde Cognito.");
