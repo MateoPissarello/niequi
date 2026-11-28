@@ -84,7 +84,7 @@ jobs:
         run: uv run bandit -r app ../lambda -q
 
       - name: Trivy FS Scan (Dependencies, Secrets & Terraform IaC)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -162,7 +162,7 @@ jobs:
           docker build -t "${ECR_URL}:${IMAGE_TAG}" backend/
 
       - name: Trivy Container Image Security Gate (block CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: "${{ steps.ecr_init.outputs.ecr_url }}:${{ github.sha }}"
