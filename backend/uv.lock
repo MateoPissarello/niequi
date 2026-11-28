@@ -727,7 +727,7 @@ s3 = [
 ]
 
 [[package]]
-name = "nequi-kala-backend"
+name = "nequi-backend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

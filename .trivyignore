@@ -12,7 +12,7 @@ AVD-AWS-0132
 AVD-AWS-0135
 
 # 2. ALB listener uses HTTP internally behind CloudFront because no custom domain/ACM cert
-#    is purchased for this assessment; direct ALB access is blocked by CloudFront Prefix List
+#    is purchased for this sandbox environment; direct ALB access is blocked by CloudFront Prefix List
 #    Security Group + X-Origin-Verify secret header (403 default action).
 AVD-AWS-0053
 AVD-AWS-0054

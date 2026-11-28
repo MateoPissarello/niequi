@@ -1,7 +1,7 @@
-# AGENTS.md — Prueba Técnica Kala (Billetera Digital en AWS)
+# AGENTS.md — Ñequi (Billetera Digital en AWS)
 
 ## Project Rules
-- Toda la infraestructura de la prueba técnica debe ser gestionada exclusivamente vía **Terraform** y desplegada por **GitHub Actions** (nunca mutar recursos manualmente vía AWS Console ni vía AWS MCP Server).
+- Toda la infraestructura del proyecto debe ser gestionada exclusivamente vía **Terraform** y desplegada por **GitHub Actions** (nunca mutar recursos manualmente vía AWS Console ni vía AWS MCP Server).
 - Usar el AWS MCP Server únicamente en modo de consulta, documentación y diagnóstico (solo lectura).
 
 <!-- BEGIN AWS Agent Toolkit rules -->

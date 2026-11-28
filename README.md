@@ -1,6 +1,6 @@
 # Ñequi — Arquitectura de Billetera Digital en AWS (COP)
 
-Implementación de infraestructura como código (**Terraform**), pipeline **CI/CD con Security Gates (GitHub Actions)** y aplicación mínima en **FastAPI** para la prueba técnica de **DevOps / Platform Engineer — Kala Colombia SAS (`PRU-SEL-01`)**.
+Implementación de infraestructura como código (**Terraform**), pipeline **CI/CD con Security Gates (GitHub Actions)** y aplicación mínima en **FastAPI** para la billetera digital **Ñequi** en AWS.
 
 > **Región:** `us-east-2` (Single-Region, Multi-AZ) · **Moneda:** Pesos Colombianos (`COP`, enteros exactos sin `float`) · **IaC:** Terraform modular · **CI/CD:** GitHub Actions (OIDC sin Access Keys)
 

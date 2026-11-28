@@ -1,7 +1,7 @@
 [project]
-name = "nequi-kala-backend"
+name = "nequi-backend"
 version = "0.1.0"
-description = "Backend mínimo de billetera digital Ñequi (COP) en AWS — Prueba Técnica Kala"
+description = "Backend mínimo de billetera digital Ñequi (COP) en AWS"
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.35.0",

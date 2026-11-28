@@ -1,7 +1,8 @@
-# Confidential assessment PDF & local working docs (do not commit to GitHub)
-PRU-SEL-01-*.pdf
+# Local private docs (do not commit to GitHub)
+*-prueba-tecnica-*.pdf
 LOGBOOK.md
 SUSTENTACION.md
+SUSTENTACION.pdf
 
 # Python / uv
 .venv/

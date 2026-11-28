@@ -29,7 +29,6 @@ provider "aws" {
       Project     = var.project_name
       Environment = var.environment
       ManagedBy   = "Terraform"
-      Assessment  = "Kala-PRU-SEL-01"
     }
   }
 }
@@ -44,7 +43,6 @@ provider "aws" {
       Project     = var.project_name
       Environment = var.environment
       ManagedBy   = "Terraform"
-      Assessment  = "Kala-PRU-SEL-01"
     }
   }
 }

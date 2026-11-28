@@ -22,7 +22,7 @@ variable "aws_region" {
 
 variable "github_repo" {
   type        = string
-  description = "GitHub repository in owner/repo format (e.g. MateoPissarello/kala-nequi)"
+  description = "GitHub repository in owner/repo format (e.g. MateoPissarello/niequi)"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
