@@ -53,7 +53,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 resource "aws_wafv2_web_acl" "edge" {
   provider    = aws.us_east_1
   name        = "${local.name_prefix}-edge-waf"
-  description = "Edge protection for Nequi CloudFront (Rate limit + AWS Managed Rules)"
+  description = "Edge protection for Nequi CloudFront - Rate limit and AWS Managed Rules"
   scope       = "CLOUDFRONT"
 
   default_action {
