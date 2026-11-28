@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: us-east-2
   TF_VERSION: "1.11.4"
 
 jobs:
@@ -117,7 +117,8 @@ jobs:
           STATE_BUCKET="nequi-tfstate-${ACCOUNT_ID}"
           echo "bucket=${STATE_BUCKET}" >> "$GITHUB_OUTPUT"
           if ! aws s3api head-bucket --bucket "${STATE_BUCKET}" 2>/dev/null; then
-            aws s3api create-bucket --bucket "${STATE_BUCKET}" --region "${AWS_REGION}"
+            aws s3api create-bucket --bucket "${STATE_BUCKET}" --region "${AWS_REGION}" \
+              --create-bucket-configuration LocationConstraint="${AWS_REGION}"
             aws s3api put-bucket-versioning --bucket "${STATE_BUCKET}" \
               --versioning-configuration Status=Enabled
             aws s3api put-bucket-encryption --bucket "${STATE_BUCKET}" \

@@ -49,8 +49,9 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
   signing_protocol                  = "sigv4"
 }
 
-# ==================== AWS WAF v2 (CLOUDFRONT EDGE) ====================
+# ==================== AWS WAF v2 (CLOUDFRONT EDGE — MUST BE IN us-east-1) ====================
 resource "aws_wafv2_web_acl" "edge" {
+  provider    = aws.us_east_1
   name        = "${local.name_prefix}-edge-waf"
   description = "Edge protection for Nequi CloudFront (Rate limit + AWS Managed Rules)"
   scope       = "CLOUDFRONT"
@@ -137,12 +138,14 @@ resource "aws_wafv2_web_acl" "edge" {
 }
 
 resource "aws_cloudwatch_log_group" "waf" {
+  provider = aws.us_east_1
   # AWS WAF requires CloudWatch Log Group names to start with "aws-waf-logs-"
   name              = "aws-waf-logs-${local.name_prefix}"
   retention_in_days = var.log_retention_days
 }
 
 resource "aws_wafv2_web_acl_logging_configuration" "edge" {
+  provider                = aws.us_east_1
   log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
   resource_arn            = aws_wafv2_web_acl.edge.arn
 }

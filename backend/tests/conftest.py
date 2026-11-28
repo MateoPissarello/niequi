@@ -34,7 +34,7 @@ def make_jwt(rsa_keypair):
         email: str = "user@nequi.test",
         claim_use: str = "id",
         aud: str = "test-client-id",
-        iss: str = "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_test",
+        iss: str = "https://cognito-idp.us-east-2.amazonaws.com/us-east-2_test",
     ) -> str:
         now = int(time.time())
         payload = {
@@ -62,7 +62,8 @@ def client(
     rsa_keypair,
 ) -> Generator[TestClient, None, None]:
     _, jwks_json = rsa_keypair
-    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-2")
+    monkeypatch.setenv("AWS_REGION", "us-east-2")
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     monkeypatch.setenv("AWS_SESSION_TOKEN", "testing")
@@ -71,7 +72,7 @@ def client(
     monkeypatch.setenv("IDEMPOTENCY_TABLE", "nequi-idempotency")
     monkeypatch.setenv(
         "COGNITO_ISSUER",
-        "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_test",
+        "https://cognito-idp.us-east-2.amazonaws.com/us-east-2_test",
     )
     monkeypatch.setenv("COGNITO_CLIENT_ID", "test-client-id")
     monkeypatch.setenv("COGNITO_JWKS_JSON", jwks_json)
@@ -81,7 +82,7 @@ def client(
     get_dynamodb_resource.cache_clear()
 
     with mock_aws():
-        ddb = boto3.client("dynamodb", region_name="us-east-1")
+        ddb = boto3.client("dynamodb", region_name="us-east-2")
         ddb.create_table(
             TableName="nequi-wallets",
             KeySchema=[{"AttributeName": "wallet_id", "KeyType": "HASH"}],

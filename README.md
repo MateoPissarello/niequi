@@ -2,7 +2,7 @@
 
 Implementación de infraestructura como código (**Terraform**), pipeline **CI/CD con Security Gates (GitHub Actions)** y aplicación mínima en **FastAPI** para la prueba técnica de **DevOps / Platform Engineer — Kala Colombia SAS (`PRU-SEL-01`)**.
 
-> **Región:** `us-east-1` (Single-Region, Multi-AZ) · **Moneda:** Pesos Colombianos (`COP`, enteros exactos sin `float`) · **IaC:** Terraform modular · **CI/CD:** GitHub Actions (OIDC sin Access Keys)
+> **Región:** `us-east-2` (Single-Region, Multi-AZ) · **Moneda:** Pesos Colombianos (`COP`, enteros exactos sin `float`) · **IaC:** Terraform modular · **CI/CD:** GitHub Actions (OIDC sin Access Keys)
 
 ---
 
@@ -46,7 +46,7 @@ Implementación de infraestructura como código (**Terraform**), pipeline **CI/C
 ### Capa 2 — Red VPC Multi-AZ y Cómputo
 
 * **Cómputo en Amazon ECS con Fargate (Serverless Containers):**
-  * *Elegido:* ECS Fargate en 2 subnets privadas (`us-east-1a` y `us-east-1b`) con Application Auto Scaling basado en CloudWatch y `availability_zone_rebalancing = "ENABLED"`.
+  * *Elegido:* ECS Fargate en 2 subnets privadas (`us-east-2a` y `us-east-2b`) con Application Auto Scaling basado en CloudWatch y `availability_zone_rebalancing = "ENABLED"`.
   * *Descartado:* EC2 + ASG (gestión de OS y parches), Lambda + Mangum (se priorizó FastAPI nativo en contenedor y capas de red VPC explícitas con Security Groups encadenados).
 * **Protección Anti-Bypass del ALB:**
   * *Elegido:* 1 ALB distribuido en 2 subnets públicas con Security Group restringido al **Managed Prefix List de CloudFront** (`origin-facing`) + Listener Rule que exige el header secreto `X-Origin-Verify` (`403 Forbidden` ante cualquier acceso directo al DNS del ALB).
@@ -98,7 +98,7 @@ Implementación de infraestructura como código (**Terraform**), pipeline **CI/C
 ## Supuestos Asumidos y Cuestionamiento Crítico de Requisitos
 
 ### Supuestos
-1. Despliegue **Single-Region (`us-east-1`)** acorde al alcance del PDF y a las restricciones de la nueva experiencia de AWS.
+1. Despliegue **Single-Region (`us-east-2`)** acorde al alcance del PDF y a las restricciones de la nueva experiencia de AWS.
 2. **Pasarela de pago simulada** en `cash-in` y `cash-out`; cumplimiento PCI-DSS y KYC fuera de alcance.
 3. Sin compra de dominio propio: **CloudFront** provee HTTPS (TLS 1.2/1.3) en el borde (`*.cloudfront.net`); el tramo interno CloudFront → ALB corre en HTTP mitigado por Prefix List + header secreto `X-Origin-Verify`. En producción con Route 53 + ACM se habilita **HTTPS End-to-End**.
 
@@ -110,7 +110,7 @@ Implementación de infraestructura como código (**Terraform**), pipeline **CI/C
 
 ---
 
-## Estimación de Costo Mensual (`us-east-1`)
+## Estimación de Costo Mensual (`us-east-2`)
 
 | Servicio | Configuración | Costo 24/7 (mes) | Costo real en 2 días (pruebas) |
 | :--- | :--- | ---: | ---: |

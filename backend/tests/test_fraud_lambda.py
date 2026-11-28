@@ -18,14 +18,17 @@ def _load_fraud_module():
 
 def test_fraud_lambda_publishes_sns_and_archives_s3(monkeypatch):
     with mock_aws():
-        sns = boto3.client("sns", region_name="us-east-1")
-        s3 = boto3.client("s3", region_name="us-east-1")
+        sns = boto3.client("sns", region_name="us-east-2")
+        s3 = boto3.client("s3", region_name="us-east-2")
 
         topic_arn = sns.create_topic(Name="nequi-fraud-alerts")["TopicArn"]
         bucket_name = "nequi-audit-logs-test"
-        s3.create_bucket(Bucket=bucket_name)
+        s3.create_bucket(
+            Bucket=bucket_name,
+            CreateBucketConfiguration={"LocationConstraint": "us-east-2"},
+        )
 
-        monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+        monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-2")
         monkeypatch.setenv("FRAUD_SNS_TOPIC_ARN", topic_arn)
         monkeypatch.setenv("AUDIT_S3_BUCKET", bucket_name)
 

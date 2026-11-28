@@ -33,3 +33,18 @@ provider "aws" {
     }
   }
 }
+
+# Required by AWS for CloudFront-scoped WAF v2 and its CloudWatch Log Group
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
+
+  default_tags {
+    tags = {
+      Project     = var.project_name
+      Environment = var.environment
+      ManagedBy   = "Terraform"
+      Assessment  = "Kala-PRU-SEL-01"
+    }
+  }
+}

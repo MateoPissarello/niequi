@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Nequi Digital Wallet API"
     environment: str = "dev"
-    aws_region: str = "us-east-1"
+    aws_region: str = "us-east-2"
 
     wallets_table: str = "nequi-wallets"
     transactions_table: str = "nequi-transactions"
