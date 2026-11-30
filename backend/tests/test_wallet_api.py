@@ -258,3 +258,23 @@ def test_fraud_rule_3_velocity_anomaly(client, make_jwt):
     hist = client.get("/api/wallets/me/transactions", headers=_auth(token)).json()
     assert hist["transactions"][0]["status"] == "REJECTED_FRAUD"
     assert hist["transactions"][0]["reason_code"] == "RULE_VELOCITY_ANOMALY"
+
+
+def test_debug_error_requires_auth_and_dev_env(client, make_jwt, monkeypatch):
+    # Unauthenticated request must be rejected with 401
+    assert client.post("/api/debug/error").status_code == 401
+
+    # Authenticated request in non-dev env must return 404
+    token = make_jwt(sub="user-debug")
+    monkeypatch.setenv("ENVIRONMENT", "prod")
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    assert client.post("/api/debug/error", headers=_auth(token)).status_code == 404
+
+    # Authenticated request in dev env returns 500 for observability verification
+    monkeypatch.setenv("ENVIRONMENT", "dev")
+    get_settings.cache_clear()
+    resp = client.post("/api/debug/error", headers=_auth(token))
+    assert resp.status_code == 500
+    assert "X-Correlation-Id" in resp.headers

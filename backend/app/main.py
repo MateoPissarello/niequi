@@ -153,4 +153,21 @@ def list_transactions(
     return service.list_transactions(owner_id=user.sub, limit=limit)
 
 
+@api_router.post("/debug/error", include_in_schema=False)
+def simulate_server_error(
+    user: CurrentUserDep,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> None:
+    if settings.environment != "dev":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    log_event("simulated_server_error", user_id=user.sub)
+    raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="Simulated internal server error for observability verification.",
+    )
+
+
 app.include_router(api_router)
