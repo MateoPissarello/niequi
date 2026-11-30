@@ -142,6 +142,36 @@ uv run bandit -r app ../lambda -q
 
 ---
 
+## Verificación de Observabilidad y Alarma 5xx (Solo `dev`)
+
+Para validar de extremo a extremo los logs estructurados (`status_code: 500`), el Dashboard del ALB y la alarma `nequi-dev-alb-5xx` → SNS, el backend expone el endpoint protegido `POST /api/debug/error` (**requiere JWT válido de Cognito** y solo está habilitado cuando `ENVIRONMENT=dev`; en otros entornos retorna `404`).
+
+1. Inicia sesión en el Frontend SPA de Ñequi.
+2. Abre la consola del navegador (`F12` → **Console**) y ejecuta:
+
+```js
+fetch('/api/debug/error', {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${JSON.parse(sessionStorage.getItem('nequi_session_v1')).token}` }
+}).then(r => console.log('Status:', r.status, 'Correlation-Id:', r.headers.get('X-Correlation-Id')))
+```
+
+3. Verifica en **AWS Console (`us-east-2`)**:
+   * **CloudWatch Logs (`/ecs/nequi-dev-backend`):** filtra por el `X-Correlation-Id` impreso para ver `simulated_server_error` y `http_request` con `"status_code": 500`.
+   * **CloudWatch Dashboard (`nequi-dev-operations`):** incremento en `HTTPCode_Target_5XX_Count`.
+   * **CloudWatch Alarms (`nequi-dev-alb-5xx`):** pasa a `In alarm` en ~1 minuto y dispara el topic SNS.
+
+*(Opcional — validar integridad criptográfica SHA-256 + RSA de CloudTrail desde AWS CLI):*
+
+```bash
+aws cloudtrail validate-logs \
+  --trail-arn arn:aws:cloudtrail:us-east-2:<ACCOUNT_ID>:trail/nequi-dev-trail \
+  --start-time 2026-11-29T00:00:00Z \
+  --region us-east-2
+```
+
+---
+
 ## Despliegue Automatizado desde Cero (OIDC + GitHub Actions)
 
 ### 1. Configurar OIDC una única vez en tu proyecto AWS (cero Access Keys estáticas)
